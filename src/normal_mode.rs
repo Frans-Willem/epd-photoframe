@@ -103,9 +103,14 @@ pub async fn sensor_task(
     battery_sense: esp_hal::peripherals::GPIO1<'static>,
     mut i2c0: esp_hal::i2c::master::I2c<'static, esp_hal::Async>,
     has_sy6974b: bool,
+    has_sht40: bool,
 ) {
     let i2c_reads = async {
-        let temp_humidity = sht40::read_temp_humidity(&mut i2c0).await;
+        let temp_humidity = if has_sht40 {
+            sht40::read_temp_humidity(&mut i2c0).await
+        } else {
+            None
+        };
         let power_status = if has_sy6974b {
             sy6974b::read_power_status(&mut i2c0).await
         } else {
@@ -193,6 +198,7 @@ where
         wake_action,
         wifi,
         has_sy6974b,
+        has_sht40,
         battery_enable,
         adc1,
         battery_sense,
@@ -214,7 +220,17 @@ where
     // should be populated — the 10 ms ADC settle + the 10 ms SHT40
     // conversion happen alongside the ~1.3 s WiFi association, so the
     // `wait()`s in the fetch closure are essentially free.
-    spawner.spawn(sensor_task(battery_enable, adc1, battery_sense, i2c0, has_sy6974b).unwrap());
+    spawner.spawn(
+        sensor_task(
+            battery_enable,
+            adc1,
+            battery_sense,
+            i2c0,
+            has_sy6974b,
+            has_sht40,
+        )
+        .unwrap(),
+    );
 
     // Figure out what to fetch this cycle. Start from whatever's in
     // RTC (defaulting to the NVS URL on cold boot) and adjust per the
