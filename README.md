@@ -1,7 +1,7 @@
 # epd-photoframe
 
 Full-fledged photo frame firmware for Seeed reTerminal E1001, E1002, and
-E1004 e-paper devices.
+E1004 e-paper devices, and the Seeed XIAO ePaper Display Board EE02.
 
 epd-photoframe turns the reTerminal E100x devices into battery-powered
 digital photo frames. The device wakes up, connects to WiFi, fetches one
@@ -40,9 +40,18 @@ limits on the large 1200x1600 E1004 panel.
 | `e1001` | reTerminal E1001 | GDEY075T7 grayscale e-paper | 800x480 |
 | `e1002` | reTerminal E1002 | GDEP073E01 Spectra 6 e-paper | 800x480 |
 | `e1004` | reTerminal E1004 | T133A01 Spectra 6 e-paper | 1200x1600 |
+| `ee02` | XIAO ePaper Display Board EE02 | T133A01 Spectra 6 e-paper | 1200x1600 |
 
-All three devices are supported. The E1001 uses 4-level grayscale; the
-E1002 and E1004 use six-colour Spectra 6 panels.
+All four devices are supported. The E1001 uses 4-level grayscale; the
+E1002, E1004 and EE02 use six-colour Spectra 6 panels.
+
+The EE02 is the board from Seeed's 13.3" XIAO ePaper DIY Kit (XIAO
+ESP32-S3 Plus). It has no temperature/humidity sensor, charger status or
+buzzer, so it reports battery readings only. Its USB-C goes to the
+ESP32-S3's native USB rather than a USB-UART bridge. To enter download
+mode, hold the small **B** button next to the XIAO's USB-C port, press
+**RESET**, then release **B**. Its keys map to KEY1 = previous, KEY2 =
+next, and KEY3 = refresh.
 
 ## What it does
 
@@ -59,7 +68,8 @@ E1002 and E1004 use six-colour Spectra 6 panels.
 
 You need:
 
-- A supported Seeed reTerminal E1001, E1002, or E1004.
+- A supported Seeed reTerminal E1001, E1002, or E1004, or a XIAO ePaper
+  Display Board EE02.
 - A USB-C cable for flashing and serial logs.
 - A Rust ESP toolchain that can build for `xtensa-esp32s3-none-elf`.
 - `espflash` available in your shell.
@@ -79,6 +89,7 @@ Pick the binary for your device:
 cargo run --release --bin e1001
 cargo run --release --bin e1002
 cargo run --release --bin e1004
+cargo run --release --bin ee02
 ```
 
 The repository's Cargo configuration uses `espflash flash --monitor` as

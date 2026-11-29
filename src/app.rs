@@ -75,6 +75,9 @@ pub struct AppHardware<P> {
     pub led_pin: AnyPin<'static>,
     pub refresh_button_label: &'static str,
     pub has_sy6974b: bool,
+    /// Whether an SHT40 temperature/humidity sensor sits on I²C0. The
+    /// E10xx boards have one; the XIAO ePaper EE02 does not.
+    pub has_sht40: bool,
     pub uart_rx: UartRx<'static, esp_hal::Async>,
     pub spi_bus: Spi<'static, esp_hal::Async>,
     pub epd: P,
@@ -82,7 +85,7 @@ pub struct AppHardware<P> {
     pub flash: esp_hal::peripherals::FLASH<'static>,
     pub lpwr: esp_hal::peripherals::LPWR<'static>,
     pub wifi: esp_hal::peripherals::WIFI<'static>,
-    pub battery_enable_pin: esp_hal::peripherals::GPIO21<'static>,
+    pub battery_enable_pin: AnyPin<'static>,
     pub adc1: esp_hal::peripherals::ADC1<'static>,
     pub battery_sense: esp_hal::peripherals::GPIO1<'static>,
     pub ledc: esp_hal::peripherals::LEDC<'static>,
@@ -100,6 +103,7 @@ pub struct AppContext<P> {
     pub wifi: esp_hal::peripherals::WIFI<'static>,
     pub refresh_button_label: &'static str,
     pub has_sy6974b: bool,
+    pub has_sht40: bool,
     pub uart_rx: UartRx<'static, esp_hal::Async>,
 
     /// Sensor hardware used only by the normal refresh flow to populate
@@ -161,6 +165,7 @@ where
         led_pin,
         refresh_button_label,
         has_sy6974b,
+        has_sht40,
         uart_rx,
         spi_bus,
         epd,
@@ -261,6 +266,7 @@ where
         wifi,
         refresh_button_label,
         has_sy6974b,
+        has_sht40,
         uart_rx,
         battery_enable: Output::new(battery_enable_pin, Level::Low, OutputConfig::default()),
         adc1,
